@@ -1,0 +1,3104 @@
+<!-- ===================== PART 1 / 4 ===================== -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>표고모</title>
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root{
+      --font: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Segoe UI, Roboto, Arial, sans-serif;
+
+      /* layout */
+      --navH: 76px;
+      --topPad: env(safe-area-inset-top);
+      --botPad: env(safe-area-inset-bottom);
+
+      /* widths */
+      --maxW: 1100px;
+      --maxWPad: 900px;
+      --maxWPhone: 560px;
+
+      /* radii */
+      --r10: 10px;
+      --r12: 12px;
+      --r14: 14px;
+      --r16: 16px;
+      --r18: 18px;
+      --r20: 20px;
+      --r24: 24px;
+      --r999: 999px;
+
+      /* typography */
+      --fs-11: 11px;
+      --fs-12: 12px;
+      --fs-13: 13px;
+      --fs-14: 14px;
+      --fs-15: 15px;
+      --fs-16: 16px;
+      --fs-18: 18px;
+      --fs-20: 20px;
+      --fs-24: 24px;
+
+      /* weights (애플톤: 과한 볼드 금지) */
+      --w-regular: 450;
+      --w-medium: 550;
+      --w-semibold: 620;
+      --w-bold: 700;
+
+      /* motion */
+      --t-fast: 130ms;
+      --t: 220ms;
+      --ease: cubic-bezier(.2,.8,.2,1);
+
+      /* colors (dark default) */
+      --bg: #0b0c10;
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --muted2: rgba(255,255,255,.48);
+
+      --surface: rgba(255,255,255,.06);
+      --surface2: rgba(255,255,255,.10);
+      --line: rgba(255,255,255,.10);
+      --line2: rgba(255,255,255,.14);
+
+      --cardBg: rgba(255,255,255,.06);
+      --cardBorder: rgba(255,255,255,.10);
+
+      /* reddit + apple mix */
+      --accent: #ff4500;
+      --accentSoft: rgba(255,69,0,.14);
+      --blue: #3b82f6;
+      --ok: #22c55e;
+      --danger: #ef4444;
+
+      --shadow: 0 18px 46px rgba(0,0,0,.45);
+      --shadowSoft: 0 10px 26px rgba(0,0,0,.30);
+
+      --topBlur: rgba(12,13,16,.78);
+      --navBlur: rgba(12,13,16,.80);
+      --overlay: rgba(0,0,0,.55);
+      --overlayStrong: rgba(0,0,0,.72);
+
+      --focusRing: 0 0 0 3px rgba(59,130,246,.22);
+    }
+
+    /* ✅ 개선된 라이트(눈 덜 아프게) */
+    body.theme-light{
+      --bg: #f4f5f7;
+      --text: rgba(17,24,39,.92);
+      --muted: rgba(17,24,39,.60);
+      --muted2: rgba(17,24,39,.44);
+
+      --surface: rgba(15,23,42,.05);
+      --surface2: rgba(15,23,42,.08);
+      --line: rgba(15,23,42,.10);
+      --line2: rgba(15,23,42,.14);
+
+      --cardBg: rgba(255,255,255,.92);
+      --cardBorder: rgba(15,23,42,.10);
+
+      --shadow: 0 18px 46px rgba(15,23,42,.12);
+      --shadowSoft: 0 10px 26px rgba(15,23,42,.09);
+
+      --topBlur: rgba(244,245,247,.88);
+      --navBlur: rgba(244,245,247,.90);
+
+      --overlay: rgba(15,23,42,.22);
+      --overlayStrong: rgba(15,23,42,.36);
+
+      --focusRing: 0 0 0 3px rgba(59,130,246,.18);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow:hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button,input,textarea{ font:inherit; color:inherit; }
+    a{ color:inherit; text-decoration:none; }
+    ::selection{ background: rgba(255,69,0,.18); }
+
+    :focus-visible{ outline:none; box-shadow: var(--focusRing); border-radius: 10px; }
+    @media (prefers-reduced-motion: reduce){
+      *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+    }
+
+    /* app layout */
+    .app{ height:100%; display:flex; flex-direction:column; background: var(--bg); }
+    .stage{
+      flex:1;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(var(--navH) + var(--botPad) + 14px);
+    }
+    .screen{ display:none; min-height:100%; }
+    .screen.active{ display:block; }
+
+    .wrap{
+      max-width: var(--maxW);
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* ===== Topbar ===== */
+    .topbar{
+      position: sticky;
+      top:0;
+      z-index: 30;
+      background: var(--topBlur);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      padding-top: var(--topPad);
+    }
+    .topbar-inner{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 12px 6px;
+    }
+    .titleCenter{
+      flex:1;
+      min-width:0;
+      text-align:center;
+      font-size: var(--fs-16);
+      font-weight: var(--w-semibold);
+      letter-spacing: -0.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    /* icon buttons */
+    .iconBtn, .leftIcon, .rightIcon{
+      width: 40px; height: 40px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      display:grid; place-items:center;
+      cursor:pointer; user-select:none;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease), border-color var(--t) var(--ease);
+    }
+    body.theme-light .iconBtn,
+    body.theme-light .leftIcon,
+    body.theme-light .rightIcon{ background: rgba(255,255,255,.60); }
+    .iconBtn:hover,.leftIcon:hover,.rightIcon:hover{ background: var(--surface); border-color: var(--line2); }
+    .iconBtn:active,.leftIcon:active,.rightIcon:active{ transform: scale(.98); }
+
+    /* ===== Home search row ===== */
+    .searchRow{ display:flex; align-items:center; gap: 10px; padding: 10px 0 8px; }
+    .hamburger{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      display:grid; place-items:center;
+      cursor:pointer;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease);
+    }
+    .hamburger:hover{ background: var(--surface); }
+    .hamburger:active{ transform: scale(.98); }
+
+    .search{
+      flex:1;
+      height: 46px;
+      border-radius: var(--r999);
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 0 14px;
+      min-width:0;
+      transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+    }
+    body.theme-light .search{
+      border-color: rgba(15,23,42,.12);
+      background: rgba(255,255,255,.86);
+    }
+    .search:focus-within{
+      border-color: rgba(59,130,246,.45);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    .redditDot{
+      width: 30px; height: 30px;
+      border-radius: var(--r999);
+      display:grid; place-items:center;
+      border: 1px solid rgba(255,69,0,.28);
+      background: rgba(255,69,0,.10);
+      flex: 0 0 auto;
+    }
+    .search input{
+      width: 100%;
+      border:none;
+      outline:none;
+      background: transparent;
+      color: var(--text);
+      font-size: var(--fs-14);
+      font-weight: var(--w-regular);
+      min-width:0;
+    }
+    .search input::placeholder{ color: var(--muted2); }
+
+    /* ===== Sub tabs ===== */
+    .subTabs{
+      display:flex;
+      gap: 14px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid var(--line);
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .subTabs::-webkit-scrollbar{ display:none; }
+    .subTab{
+      color: var(--muted2);
+      font-size: var(--fs-14);
+      padding: 10px 6px;
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+      font-weight: var(--w-semibold);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: color var(--t) var(--ease);
+    }
+    .subTab.active{ color: var(--text); }
+    .subTab.active::after{
+      content:"";
+      position:absolute;
+      left: 6px; right: 6px; bottom: 0px;
+      height: 3px;
+      border-radius: var(--r999);
+      background: rgba(59,130,246,.62);
+    }
+
+    /* ===== Banner (✅ 더 작고 애플 광고 느낌) ===== */
+    .adSlot{
+      padding: 10px 0 12px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .brandRow{ display:flex; align-items:center; gap: 10px; min-width:0; }
+    .brandLogo{
+      width: 36px; height: 36px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      overflow:hidden;
+      display:grid; place-items:center;
+      flex:0 0 auto;
+    }
+    .brandLogo img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .brandText{ min-width:0; }
+    .brandText b{
+      display:block;
+      font-weight: var(--w-semibold);
+      letter-spacing: -0.25px;
+      line-height: 1.1;
+      font-size: var(--fs-15);
+    }
+    .brandText small{
+      display:block;
+      color: var(--muted2);
+      font-weight: var(--w-medium);
+      margin-top: 2px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size: var(--fs-12);
+    }
+
+    .adBanner{
+      border-radius: var(--r20);
+      border: 1px solid var(--line);
+      overflow:hidden;
+      height: 92px; /* ✅ 줄임 */
+      position:relative;
+      box-shadow: var(--shadowSoft);
+      background:
+        radial-gradient(120% 120% at 10% 0%, rgba(59,130,246,.14) 0%, rgba(255,69,0,.10) 60%, rgba(0,0,0,0) 100%),
+        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0));
+    }
+    body.theme-light .adBanner{
+      background:
+        radial-gradient(120% 120% at 10% 0%, rgba(59,130,246,.10) 0%, rgba(255,69,0,.08) 60%, rgba(255,255,255,0) 100%),
+        linear-gradient(180deg, rgba(15,23,42,.04), rgba(15,23,42,0));
+    }
+    .adBanner img{
+      position:absolute; inset:0;
+      width:100%; height:100%;
+      object-fit:cover; display:block;
+      filter: saturate(1.05) contrast(1.02);
+    }
+    .adFallbackText{
+      position:absolute; inset:0;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      padding: 12px 14px;
+      gap: 10px;
+      pointer-events:none;
+    }
+    .adFallbackText b{
+      font-weight: var(--w-semibold);
+      letter-spacing: -0.25px;
+      font-size: var(--fs-15);
+    }
+    .adFallbackText small{
+      color: var(--muted);
+      font-weight: var(--w-medium);
+      white-space:nowrap;
+      font-size: var(--fs-12);
+      opacity:.9;
+    }
+
+    /* ===== Cards ===== */
+    .postCard{
+      border-radius: var(--r20);
+      border: 1px solid var(--cardBorder);
+      background: var(--cardBg);
+      overflow:hidden;
+      margin: 14px 0;
+      box-shadow: var(--shadow);
+      transform: translateZ(0);
+    }
+    .postHead{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 12px 14px 10px;
+      min-width:0;
+    }
+    .miniAvatar{
+      width: 22px; height: 22px;
+      border-radius: var(--r999);
+      background: linear-gradient(135deg, rgba(255,69,0,.78), rgba(59,130,246,.52));
+      border: 1px solid var(--line2);
+      flex:0 0 auto;
+    }
+    .metaLine{
+      color: var(--muted);
+      font-size: var(--fs-13);
+      display:flex;
+      gap: 8px;
+      align-items:center;
+      flex-wrap:wrap;
+      min-width:0;
+      font-weight: var(--w-regular);
+    }
+    .metaLine b{ color: var(--text); font-weight: var(--w-semibold); }
+    .moreBtn{
+      margin-left:auto;
+      width: 38px; height: 38px;
+      border-radius: var(--r999);
+      display:grid; place-items:center;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      cursor:pointer; user-select:none;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease);
+      flex:0 0 auto;
+    }
+    .moreBtn:hover{ background: var(--surface); }
+    .moreBtn:active{ transform: scale(.98); }
+
+    .postTitle{
+      padding: 0 14px 10px;
+      font-size: var(--fs-18);
+      font-weight: var(--w-semibold); /* ✅ 과볼드 줄임 */
+      letter-spacing: -0.25px;
+      cursor:pointer;
+      word-break: break-word;
+      line-height: 1.25;
+    }
+    .postBodySmall{
+      padding: 0 14px 10px;
+      color: var(--muted);
+      font-weight: var(--w-regular);
+      font-size: var(--fs-13);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    /* media (✅ 없으면 렌더 안 함: JS에서 처리) */
+    .mediaFrame{
+      margin: 0 14px 12px;
+      border-radius: var(--r20);
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(120% 120% at 10% 0%, rgba(59,130,246,.12) 0%, rgba(255,69,0,.10) 60%, rgba(0,0,0,0) 100%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+      min-height: 220px;
+      overflow:hidden;
+      display:block;
+      user-select:none;
+      position:relative;
+    }
+    body.theme-light .mediaFrame{
+      background:
+        radial-gradient(120% 120% at 10% 0%, rgba(59,130,246,.08) 0%, rgba(255,69,0,.07) 60%, rgba(255,255,255,0) 100%),
+        linear-gradient(180deg, rgba(15,23,42,.04), rgba(15,23,42,0));
+    }
+    .mediaFrame img, .mediaFrame video{
+      width:100%; height:100%;
+      display:block;
+      object-fit:cover;
+      background:#000;
+    }
+    .mediaLabel{
+      position:absolute;
+      left:12px; bottom:12px;
+      background: rgba(0,0,0,.40);
+      color:#fff;
+      font-weight: var(--w-medium);
+      font-size: var(--fs-12);
+      padding: 6px 10px;
+      border-radius: var(--r999);
+      border: 1px solid rgba(255,255,255,.14);
+      backdrop-filter: blur(10px);
+      pointer-events:none;
+    }
+    body.theme-light .mediaLabel{ background: rgba(15,23,42,.52); }
+
+    .postActions{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 0 14px 14px;
+      flex-wrap:wrap;
+    }
+
+    /* vote */
+    .voteBox{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      user-select:none;
+    }
+    .voteBtn{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--r999);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor:pointer;
+      font-weight: var(--w-semibold);
+      font-size: var(--fs-13);
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease), border-color var(--t) var(--ease);
+    }
+    .voteBtn:active{ transform: scale(.99); }
+    .voteBtn.disabled{ opacity:.45; cursor:not-allowed; }
+    .voteCount{ min-width: 18px; text-align:center; font-weight: var(--w-semibold); opacity:.92; }
+    .voteBtn.good.active{ border-color: rgba(34,197,94,.28); background: rgba(34,197,94,.10); }
+    .voteBtn.bad.active{ border-color: rgba(239,68,68,.28); background: rgba(239,68,68,.10); }
+
+    .pillBtn{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      cursor:pointer;
+      user-select:none;
+      font-weight: var(--w-semibold);
+      font-size: var(--fs-13);
+      white-space:nowrap;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease);
+    }
+    .pillBtn:hover{ background: var(--surface); }
+    .pillBtn:active{ transform: scale(.99); }
+    .pillBtn.muted{ color: var(--muted); }
+    .pillBtn.disabled{ opacity:.45; cursor:not-allowed; }
+
+    /* helpers */
+    .sectionTitle{
+      margin: 18px 0 10px;
+      font-weight: var(--w-semibold);
+      letter-spacing: -0.2px;
+      font-size: var(--fs-16);
+    }
+    .muted{ color: var(--muted); }
+    .muted2{ color: var(--muted2); }
+    .spacer{ height: 12px; }
+    .divider{ height:1px; background: var(--line); margin: 14px 0; }
+
+    /* chips */
+    .chips{ display:flex; flex-wrap:wrap; gap: 10px; padding: 14px 0 6px; }
+    .chip{
+      padding: 9px 12px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--muted);
+      font-weight: var(--w-semibold);
+      font-size: var(--fs-13);
+      cursor:pointer;
+      user-select:none;
+      transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
+    }
+    .chip:hover{ background: var(--surface); border-color: var(--line2); }
+
+    /* communities */
+    .commCard{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--r24);
+      border: 1px solid var(--cardBorder);
+      background: var(--cardBg);
+      margin: 12px 0;
+      box-shadow: var(--shadowSoft);
+      min-width:0;
+      transition: transform var(--t-fast) var(--ease);
+    }
+    .commCard:active{ transform: scale(.995); }
+    .commIcon{
+      width: 44px; height: 44px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      display:grid; place-items:center;
+      font-weight: var(--w-semibold);
+      flex:0 0 auto;
+      opacity:.92;
+    }
+    .commMeta{ flex:1; min-width:0; }
+    .commName{ font-weight: var(--w-semibold); margin-bottom: 4px; letter-spacing:-.2px; }
+    .commSub{
+      color: var(--muted);
+      font-size: var(--fs-13);
+      line-height: 1.35;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient: vertical;
+      font-weight: var(--w-regular);
+    }
+    .joinBtn{
+      padding: 10px 14px;
+      border-radius: var(--r999);
+      border: 1px solid rgba(59,130,246,.28);
+      background: rgba(59,130,246,.12);
+      font-weight: var(--w-semibold);
+      cursor:pointer;
+      user-select:none;
+      flex:0 0 auto;
+      white-space:nowrap;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease);
+    }
+    .joinBtn:hover{ background: rgba(59,130,246,.16); }
+    .joinBtn:active{ transform: scale(.99); }
+    .joinBtn.joined{
+      border-color: rgba(255,69,0,.28);
+      background: rgba(255,69,0,.12);
+    }
+
+    /* inbox */
+    .segTabs{
+      display:flex;
+      justify-content:center;
+      gap: 36px;
+      border-bottom: 1px solid var(--line);
+      padding: 6px 0 0;
+      margin-top: 6px;
+    }
+    .segTab{
+      position:relative;
+      padding: 12px 12px 14px;
+      color: var(--muted2);
+      font-weight: var(--w-semibold);
+      cursor:pointer;
+      user-select:none;
+      white-space:nowrap;
+      transition: color var(--t) var(--ease);
+    }
+    .segTab.active{ color: var(--text); }
+    .segTab.active::after{
+      content:"";
+      position:absolute;
+      left: 10px; right: 10px; bottom: 0;
+      height: 3px;
+      background: rgba(59,130,246,.62);
+      border-radius: var(--r999);
+    }
+    .dot{
+      width: 7px; height: 7px;
+      border-radius: var(--r999);
+      background: var(--danger);
+      display:inline-block;
+      margin-left: 6px;
+      transform: translateY(-3px);
+    }
+    .inboxList{ padding: 14px 0; }
+    .noticeCard{
+      display:flex;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--r20);
+      border: 1px solid var(--cardBorder);
+      background: var(--cardBg);
+      margin: 12px 0;
+      box-shadow: var(--shadowSoft);
+      cursor:pointer;
+      user-select:none;
+      min-width:0;
+      transition: transform var(--t-fast) var(--ease);
+    }
+    .noticeCard:active{ transform: scale(.995); }
+    .noticeIcon{
+      width: 42px; height: 42px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      display:grid; place-items:center;
+      flex:0 0 auto;
+      font-weight: var(--w-semibold);
+    }
+    .noticeText{ min-width:0; }
+    .noticeText b{
+      display:block;
+      margin-bottom: 4px;
+      font-weight: var(--w-semibold);
+      letter-spacing:-.2px;
+      font-size: var(--fs-14);
+    }
+    .noticeText .body{
+      color: var(--muted);
+      font-weight: var(--w-regular);
+      font-size: var(--fs-13);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .noticeText small{
+      display:block;
+      margin-top: 6px;
+      color: var(--muted2);
+      font-weight: var(--w-medium);
+      font-size: var(--fs-12);
+    }
+
+    /* buttons/inputs */
+    .btn{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      cursor:pointer;
+      user-select:none;
+      font-weight: var(--w-semibold);
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      white-space:nowrap;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease), border-color var(--t) var(--ease);
+    }
+    .btn:hover{ background: var(--surface); border-color: var(--line2); }
+    .btn:active{ transform: scale(.99); }
+    .btn.primary{ border-color: rgba(255,69,0,.28); background: rgba(255,69,0,.12); }
+    .btn.blue{ border-color: rgba(59,130,246,.28); background: rgba(59,130,246,.12); }
+    .btn.danger{ border-color: rgba(239,68,68,.28); background: rgba(239,68,68,.10); }
+    .btn.disabled{ opacity:.5; cursor:not-allowed; pointer-events:none; }
+
+    .input{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      padding: 12px 12px;
+      outline:none;
+      font-weight: var(--w-regular);
+      transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+    }
+    body.theme-light .input{ background: rgba(255,255,255,.82); }
+    .input:focus{
+      border-color: rgba(59,130,246,.45);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+    textarea.input{ min-height: 120px; resize:none; line-height:1.55; }
+    .hint{
+      color: var(--muted2);
+      font-weight: var(--w-medium);
+      font-size: var(--fs-12);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    /* bottom nav */
+    .bottomNav{
+      position: fixed;
+      left:0; right:0; bottom:0;
+      z-index: 60;
+      background: var(--navBlur);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding-bottom: var(--botPad);
+    }
+    .navInner{
+      max-width: var(--maxW);
+      margin: 0 auto;
+      padding: 10px 10px 10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap: 8px;
+    }
+    .navItem{
+      flex:1;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 6px;
+      color: var(--muted2);
+      cursor:pointer;
+      user-select:none;
+      font-weight: var(--w-semibold);
+      transition: color var(--t) var(--ease);
+    }
+    .navItem.active{ color: var(--text); }
+    .navIcon{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      display:grid; place-items:center;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      position:relative;
+      transition: background var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .navItem:hover .navIcon{ background: var(--surface); border-color: var(--line2); }
+    .navItem:active .navIcon{ transform: scale(.98); }
+
+    .badge{
+      position:absolute;
+      top: -6px; right: -6px;
+      background: var(--danger);
+      color:#fff;
+      font-weight: var(--w-bold);
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: var(--r999);
+      border: 2px solid rgba(0,0,0,.45);
+    }
+    body.theme-light .badge{ border-color: rgba(244,245,247,.95); }
+    .navLabel{
+      font-size: var(--fs-11);
+      font-weight: var(--w-semibold);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 100%;
+    }
+
+    /* overlays */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: var(--overlay);
+      display:none;
+      z-index: 90;
+      padding: calc(var(--topPad) + 10px) 18px calc(var(--botPad) + 10px);
+    }
+    .overlay.open{ display:block; }
+    .overlay.strong{ background: var(--overlayStrong); }
+
+    .sheet{
+      max-width: var(--maxW);
+      margin: 0 auto;
+      border-radius: var(--r24);
+      border: 1px solid var(--line);
+      background: var(--cardBg);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .sheetHeader{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: var(--w-semibold);
+    }
+    .sheetHeader .sp{ flex:1; }
+    .sheetBody{ padding: 14px; }
+
+    /* ===== Drawer (✅ 이모지 제거 + 글씨 줄임 + 볼드 다운) ===== */
+    .drawerOverlay{
+      position:fixed;
+      inset:0;
+      z-index: 100;
+      display:none;
+      background: var(--overlayStrong);
+    }
+    .drawerOverlay.open{ display:block; }
+    .drawer{
+      position:absolute;
+      top:0; left:0;
+      height:100%;
+      width: min(86vw, 360px);
+      background: var(--cardBg);
+      border-right: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      transform: translateX(-12px);
+      opacity:0;
+      transition: transform var(--t) var(--ease), opacity var(--t) var(--ease);
+      padding-top: var(--topPad);
+    }
+    .drawerOverlay.open .drawer{ transform: translateX(0); opacity:1; }
+
+    .drawerTop{
+      padding: 14px 14px 10px;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawerBrand{ display:flex; align-items:center; gap: 10px; min-width:0; flex:1; }
+    .drawerBrand b{
+      display:block;
+      font-weight: var(--w-semibold);
+      letter-spacing:-.2px;
+      line-height:1.1;
+      font-size: var(--fs-14);
+    }
+    .drawerBrand small{
+      display:block;
+      color: var(--muted2);
+      font-weight: var(--w-medium);
+      margin-top:2px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size: var(--fs-12);
+    }
+    .drawerClose{
+      width: 40px; height: 40px;
+      border-radius: var(--r999);
+      display:grid; place-items:center;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      cursor:pointer;
+      user-select:none;
+      transition: transform var(--t-fast) var(--ease), background var(--t) var(--ease);
+      flex:0 0 auto;
+    }
+    .drawerClose:hover{ background: var(--surface); }
+    .drawerClose:active{ transform: scale(.98); }
+
+    .drawerBody{
+      padding: 12px 14px 18px;
+      overflow:auto;
+      height: calc(100% - 72px);
+    }
+
+    .drawerItem{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: var(--r16);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      margin: 10px 0;
+      cursor:pointer;
+      user-select:none;
+      transition: background var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .drawerItem:hover{ background: var(--surface); border-color: var(--line2); }
+    .drawerItem:active{ transform: scale(.995); }
+
+    .drawerItem .l{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width:0;
+      font-weight: var(--w-medium);
+    }
+    .drawerItem .l span{
+      font-size: 13px;
+      font-weight: var(--w-medium);
+      letter-spacing: -0.1px;
+      white-space:nowrap;
+    }
+    .drawerItem .l .ico{
+      width: 18px; height: 18px;
+      display:inline-grid;
+      place-items:center;
+      opacity:.9;
+      flex:0 0 auto;
+    }
+    .drawerItem .r{
+      color: var(--muted2);
+      font-weight: var(--w-medium);
+      white-space:nowrap;
+      font-size: var(--fs-12);
+    }
+
+    /* ===== Auth Gate ===== */
+    .gateOverlay{
+      position:fixed;
+      inset:0;
+      z-index: 120;
+      display:none;
+      background: rgba(0,0,0,.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    body.theme-light .gateOverlay{ background: rgba(15,23,42,.20); }
+    .gateOverlay.open{ display:block; }
+
+    .gateSheet{ position:absolute; left:0; right:0; bottom:0; padding-bottom: calc(var(--botPad) + 14px); }
+    .gateInner{ max-width: var(--maxW); margin: 0 auto; padding: 0 12px; }
+    .gateCard{
+      border-radius: var(--r24);
+      border: 1px solid var(--line);
+      background: var(--cardBg);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .gateHeader{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: var(--w-semibold);
+    }
+    .gateHeader .sp{ flex:1; }
+    .gateBody{ padding: 14px; }
+
+    .tabsMini{ display:flex; gap: 10px; margin-bottom: 12px; }
+    .tabMini{
+      flex:1;
+      text-align:center;
+      padding: 10px 12px;
+      border-radius: var(--r999);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      font-weight: var(--w-semibold);
+      cursor:pointer;
+      user-select:none;
+      opacity:.86;
+      transition: opacity var(--t) var(--ease), background var(--t) var(--ease), border-color var(--t) var(--ease);
+    }
+    .tabMini.active{
+      opacity: 1;
+      border-color: rgba(59,130,246,.28);
+      background: rgba(59,130,246,.12);
+    }
+
+    .inlineEmail{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .inlineEmail code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-weight: var(--w-semibold);
+      font-size: 13px;
+      opacity:.92;
+    }
+    .inlineEmail input{
+      width: 86px;
+      text-align:center;
+      border:none;
+      outline:none;
+      background: transparent;
+      font-weight: var(--w-semibold);
+      font-size: 14px;
+      letter-spacing: .6px;
+    }
+
+    .grid3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .grid3 .input{ padding: 12px 10px; text-align:center; }
+
+    /* ✅ 최근 5개 계정 빠른 선택 */
+    .recentRow{
+      margin-top: 10px;
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+    }
+    .acctChip{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: var(--r999);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: var(--w-semibold);
+      color: var(--muted);
+      cursor:pointer;
+      user-select:none;
+      transition: background var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .acctChip:hover{ background: var(--surface); border-color: var(--line2); }
+    .acctChip:active{ transform: scale(.99); }
+
+    .gateNote{
+      margin-top: 10px;
+      color: var(--muted2);
+      font-weight: var(--w-medium);
+      font-size: var(--fs-12);
+      line-height: 1.45;
+    }
+
+    .googleRow{ margin-top: 12px; display:flex; flex-direction:column; gap: 10px; }
+    .googleHintPill{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: var(--fs-12);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .googleBtnWrap{ display:flex; gap: 10px; align-items:center; flex-wrap:wrap; }
+    .googleBtnMount{ min-height: 44px; display:flex; align-items:center; }
+
+    .gateFooter{
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .linkLike{ color: var(--muted); font-weight: var(--w-semibold); cursor:pointer; user-select:none; }
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      left:0; right:0;
+      bottom: calc(var(--navH) + var(--botPad) + 18px);
+      z-index: 140;
+      display:none;
+      pointer-events:none;
+    }
+    .toast.show{ display:block; }
+    .toast .inner{
+      max-width: var(--maxW);
+      margin: 0 auto;
+      padding: 0 18px;
+      display:flex;
+      justify-content:center;
+    }
+    .toast .pill{
+      background: rgba(0,0,0,.55);
+      color:#fff;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: var(--r999);
+      padding: 10px 14px;
+      font-weight: var(--w-semibold);
+      font-size: var(--fs-13);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadowSoft);
+    }
+    body.theme-light .toast .pill{ background: rgba(15,23,42,.65); }
+
+    /* ===== Splash Loader (Hallabong leaf wiggle) ===== */
+    .splash{
+      position:fixed;
+      inset:0;
+      z-index: 999;
+      display:none;
+      background: var(--bg);
+    }
+    .splash.show{ display:grid; place-items:center; }
+    .splashCard{
+      width: min(320px, 86vw);
+      border-radius: var(--r24);
+      border: 1px solid var(--line);
+      background: var(--cardBg);
+      box-shadow: var(--shadowSoft);
+      padding: 22px 18px;
+      text-align:center;
+    }
+    .halla{ width: 68px; height: 68px; margin: 0 auto 12px; position:relative; }
+    .halla .fruit{
+      width: 54px; height: 54px;
+      border-radius: 22px;
+      margin: 10px auto 0;
+      background:
+        radial-gradient(80% 80% at 30% 20%, rgba(255,255,255,.35), rgba(255,255,255,0) 55%),
+        radial-gradient(120% 120% at 70% 90%, rgba(0,0,0,.18), rgba(0,0,0,0) 55%),
+        linear-gradient(180deg, rgba(255,120,40,1), rgba(255,69,0,1));
+      border: 1px solid rgba(0,0,0,.10);
+      box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    }
+    .halla .leaf{
+      position:absolute;
+      left: 36px;
+      top: 6px;
+      width: 22px;
+      height: 14px;
+      border-radius: 14px 14px 14px 2px;
+      background: linear-gradient(180deg, rgba(34,197,94,1), rgba(15,140,70,1));
+      transform-origin: 10% 90%;
+      animation: leafWiggle 900ms var(--ease) infinite;
+      box-shadow: 0 6px 14px rgba(0,0,0,.12);
+    }
+    .halla .stem{
+      position:absolute;
+      left: 30px;
+      top: 14px;
+      width: 10px;
+      height: 8px;
+      border-radius: 0 0 10px 10px;
+      background: rgba(110,70,25,.85);
+      transform: rotate(-8deg);
+    }
+    @keyframes leafWiggle{
+      0%{ transform: rotate(-10deg) translateY(0); }
+      50%{ transform: rotate(18deg) translateY(1px); }
+      100%{ transform: rotate(-10deg) translateY(0); }
+    }
+    .splashTitle{ font-weight: var(--w-semibold); letter-spacing: -0.2px; }
+    .splashSub{ margin-top: 6px; color: var(--muted2); font-size: 12px; font-weight: var(--w-medium); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 520px){
+      :root{ --maxW: var(--maxWPhone); }
+      .wrap{ padding: 0 14px; }
+      .navIcon{ width: 38px; height: 38px; border-radius: 13px; }
+      .navLabel{ font-size: 10.5px; }
+      .adBanner{ height: 86px; }
+      .mediaFrame{ min-height: 210px; }
+    }
+    @media (min-width: 521px) and (max-width: 980px){
+      :root{ --maxW: var(--maxWPad); }
+      .wrap{ padding: 0 18px; }
+      .mediaFrame{ min-height: 230px; }
+    }
+    @media (min-width: 981px){
+      .wrap{ padding: 0 22px; }
+      .adBanner{ height: 92px; }
+      .postCard{ margin: 16px 0; }
+      .navInner{ padding: 10px 18px 10px; }
+    }
+  </style>
+</head>
+<!-- ===================== PART 2 / 4 ===================== -->
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+
+    <!-- ================= HOME ================= -->
+    <section class="screen active" id="screen-home" aria-label="홈">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="searchRow">
+            <div class="hamburger" id="homeMenuBtn" title="메뉴">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="search">
+              <div class="redditDot" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3c5 0 9 4 9 9s-4 9-9 9-9-4-9-9 4-9 9-9Z" stroke="currentColor" stroke-width="2" opacity=".9"/>
+                  <path d="M8.2 14.2c1.2 1.1 2.6 1.7 3.8 1.7s2.6-.6 3.8-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <input id="homeSearch" placeholder="무엇이든 찾아보세요" />
+            </div>
+          </div>
+
+          <div class="subTabs" id="homeSubtabs">
+            <div class="subTab active" data-sub="home">홈</div>
+            <div class="subTab" data-sub="news">뉴스</div>
+            <div class="subTab" data-sub="latest">최신</div>
+          </div>
+
+          <div class="adSlot">
+            <div class="brandRow">
+              <div class="brandLogo" id="brandLogo">
+                <img id="brandLogoImg" src="assets/logo.png" alt="logo" />
+              </div>
+              <div class="brandText">
+                <b>표고모</b>
+                <small>Apple 톤 + Reddit 구조 • 커뮤니티</small>
+              </div>
+            </div>
+
+            <div class="adBanner" id="adBanner" role="img" aria-label="광고 배너">
+              <img id="adBannerImg" src="assets/ad-banner.png" alt="ad" />
+              <div class="adFallbackText" aria-hidden="true">
+                <b>표고모 — 한라봉처럼 상큼하게</b>
+                <small>오늘도 가볍게 들어오세요</small>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="spacer"></div>
+        <div id="homeFeed"></div>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- ================= COMMUNITIES ================= -->
+    <section class="screen" id="screen-comm" aria-label="커뮤니티">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="commMenuBtn" title="메뉴">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter">커뮤니티</div>
+            <div class="rightIcon" id="commCreateBtn" title="커뮤니티 만들기">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="spacer"></div>
+        <div class="sectionTitle">내 커뮤니티</div>
+        <div id="myCommList"></div>
+
+        <div class="divider"></div>
+
+        <div class="muted" style="font-weight:var(--w-semibold);">주제별로 둘러보기</div>
+        <div class="chips" id="topicChips">
+          <div class="chip">IB</div><div class="chip">게임</div><div class="chip">Q&A</div>
+          <div class="chip">영화 & TV</div><div class="chip">테크</div><div class="chip">문화</div>
+          <div class="chip">CAS</div><div class="chip">스포츠</div><div class="chip">교육</div>
+          <div class="chip">독서 & 글쓰기</div><div class="chip">과학</div><div class="chip">EE</div>
+        </div>
+
+        <div class="sectionTitle">추천 커뮤니티</div>
+        <div id="commList"></div>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- ================= COMMUNITY DETAIL ================= -->
+    <section class="screen" id="screen-comm-detail" aria-label="커뮤니티 상세">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="commBackBtn" title="뒤로">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter" id="commDetailTitle">r/...</div>
+            <div class="rightIcon" id="commDetailWriteBtn" title="이 커뮤니티에 글쓰기">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-3L16.5 4a2 2 0 0 0-3 0L3 14.5V20Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="spacer"></div>
+        <div class="muted" style="font-weight:var(--w-medium);" id="commDetailDesc"></div>
+        <div class="spacer"></div>
+        <div id="commDetailFeed"></div>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- ================= CREATE ================= -->
+    <section class="screen" id="screen-create" aria-label="만들기">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="composeClose" title="닫기">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter">새 게시물</div>
+            <div class="rightIcon" id="postBtn" title="게시" style="width:auto;padding:0 14px;border-radius:999px;">게시</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap" style="padding-top:14px;">
+        <div class="btn" id="communitySelect" style="width:100%;justify-content:space-between;border-radius:16px;">
+          <span class="muted" style="font-weight:var(--w-medium);">커뮤니티</span>
+          <span style="font-weight:var(--w-semibold);" id="selectedCommunity">선택</span>
+        </div>
+
+        <div id="commDropdown" class="sheet" style="margin-top:10px; display:none;">
+          <div class="sheetHeader">
+            <span>내 커뮤니티</span><span class="sp"></span>
+            <span class="muted2" style="font-size:12px;">선택해서 글쓰기</span>
+          </div>
+          <div class="sheetBody" id="commDropdownList" style="padding:0;"></div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="muted2" id="composeTitleLabelText" style="font-weight:var(--w-medium);">제목</div>
+        <input class="input" id="composeTitle" placeholder="제목을 입력하세요" style="margin-top:8px;"/>
+        <div class="spacer"></div>
+        <div class="muted2" style="font-weight:var(--w-medium);">본문</div>
+        <textarea class="input" id="composeBody" placeholder="본문(선택)" style="margin-top:8px; min-height:220px;"></textarea>
+
+        <div class="hint" id="composeLockHint" style="display:none;margin-top:14px;">
+          참여한 커뮤니티가 없어서 글쓰기가 잠겨 있어요. 커뮤니티에 참여하면 바로 글을 올릴 수 있어요.
+        </div>
+
+        <div style="height:120px;"></div>
+      </div>
+    </section>
+
+    <!-- ================= INBOX ================= -->
+    <section class="screen" id="screen-inbox" aria-label="받은 편지함">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="inboxMenuBtn" title="메뉴">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter">받은 편지함</div>
+            <div style="display:flex;gap:10px;flex:0 0 auto;">
+              <div class="iconBtn" id="inboxMarkAll" title="읽음 표시">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="iconBtn" id="inboxMore" title="더보기">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 12h.01M12 12h.01M18 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="segTabs" id="inboxTabs">
+            <div class="segTab active" data-tab="noti">알림<span class="dot" id="inboxDot"></span></div>
+            <div class="segTab" data-tab="chat">채팅</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="inboxList" id="inboxList"></div>
+      </div>
+    </section>
+
+    <!-- ================= IB STUDY ================= -->
+    <section class="screen" id="screen-ib" aria-label="IB공부">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="ibMenuBtn" title="메뉴">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter">IB공부</div>
+            <div class="rightIcon" id="ibQuickBtn" title="퀵노트">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M6 17V4h12v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M8 7h8M8 10h8M8 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="spacer"></div>
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="font-weight:var(--w-semibold);font-size:16px;margin-bottom:10px;">빠른 정리</div>
+          <div class="muted" style="font-weight:var(--w-regular);line-height:1.7;">
+            TOK / EE / IA / CAS를 한 화면에서 정리하는 데모 탭이에요.<br/>
+            카드/체크리스트/타이머가 자연스럽게 붙는 구조로 만들어뒀어요.
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="btn blue" data-ib="tok">TOK</div>
+            <div class="btn blue" data-ib="ee">EE</div>
+            <div class="btn blue" data-ib="ia">IA</div>
+            <div class="btn blue" data-ib="cas">CAS</div>
+            <div class="btn" data-ib="planner">플래너</div>
+          </div>
+          <div class="hint">버튼은 데모(토스트). 기능 붙일 때 여기부터 확장하면 됨.</div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section class="screen" id="screen-profile" aria-label="회원님">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="profileMenuBtn" title="메뉴">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter" id="profileTitle">회원님</div>
+            <div class="rightIcon" id="profileSettingsBtn" title="설정">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M19.4 15a7.98 7.98 0 0 0 .1-1 7.98 7.98 0 0 0-.1-1l2-1.5-2-3.5-2.3.7a7.8 7.8 0 0 0-1.7-1L15 2h-6L8.6 5.7a7.8 7.8 0 0 0-1.7 1L4.6 6 2.6 9.5 4.6 11a7.98 7.98 0 0 0-.1 1c0 .34.03.67.1 1l-2 1.5 2 3.5 2.3-.7a7.8 7.8 0 0 0 1.7 1L9 22h6l.4-3.7a7.8 7.8 0 0 0 1.7-1l2.3.7 2-3.5-2-1.5Z"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity=".65"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap" style="padding-top:14px;">
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="min-width:0;">
+              <div style="font-weight:var(--w-semibold);letter-spacing:-.2px;" id="profileUserText">u/익명</div>
+              <div class="muted2" style="font-size:12px;margin-top:6px;" id="profileEmailText">로그인하면 학교 계정으로 표시됨</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+              <div class="btn blue" id="profileAuthBtn">로그인</div>
+              <div class="btn" id="profileShareBtn">링크</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+            <div class="postCard" style="margin:0;box-shadow:none;border-radius:16px;padding:12px;background:rgba(255,255,255,.03);">
+              <div style="font-weight:var(--w-semibold);" id="karmaNum">0</div>
+              <div class="muted2" style="font-size:12px;">카르마</div>
+            </div>
+            <div class="postCard" style="margin:0;box-shadow:none;border-radius:16px;padding:12px;background:rgba(255,255,255,.03);">
+              <div style="font-weight:var(--w-semibold);" id="contribNum">0</div>
+              <div class="muted2" style="font-size:12px;">기여</div>
+            </div>
+            <div class="postCard" style="margin:0;box-shadow:none;border-radius:16px;padding:12px;background:rgba(255,255,255,.03);">
+              <div style="font-weight:var(--w-semibold);" id="ageNum">20일</div>
+              <div class="muted2" style="font-size:12px;">기간</div>
+            </div>
+            <div class="postCard" style="margin:0;box-shadow:none;border-radius:16px;padding:12px;background:rgba(255,255,255,.03);">
+              <div style="font-weight:var(--w-semibold);" id="activeNum">1</div>
+              <div class="muted2" style="font-size:12px;">활동</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sectionTitle">내 게시물</div>
+        <div id="profileContent"></div>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- ================= COMMENTS ================= -->
+    <section class="screen" id="screen-comments" aria-label="댓글">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="commentsBackBtn" title="뒤로">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter">댓글</div>
+            <div class="rightIcon" id="commentsShareBtn" title="링크">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M7 9l5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap" style="padding-top:14px;">
+        <div id="commentsPost"></div>
+        <div class="sectionTitle">댓글</div>
+        <div class="postCard" id="commentsList" style="box-shadow:var(--shadowSoft);"></div>
+
+        <div class="spacer"></div>
+
+        <div class="postCard" style="padding:12px 14px; box-shadow:var(--shadowSoft);">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input class="input" id="commentInput" placeholder="댓글을 작성하세요 (익명)" style="border-radius:999px; flex:1;"/>
+            <div class="btn primary" id="commentSendBtn" style="border-radius:999px;">전송</div>
+          </div>
+          <div class="hint" id="commentHintText" style="margin-top:10px;"></div>
+        </div>
+
+        <div style="height:120px;"></div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="screen" id="screen-settings" aria-label="설정">
+      <div class="topbar">
+        <div class="wrap">
+          <div class="topbar-inner">
+            <div class="leftIcon" id="settingsBackBtn" title="뒤로">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="titleCenter">설정</div>
+            <div class="rightIcon" id="settingsCloseBtn" title="닫기">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap" style="padding-top:14px;">
+        <div class="sectionTitle">화면</div>
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:var(--w-semibold);">다크/화이트 모드</div>
+              <div class="muted2" style="font-size:12px;margin-top:6px;">전체 대비를 iOS 톤으로 맞춰요</div>
+            </div>
+            <div class="btn" id="themeToggle">토글</div>
+          </div>
+        </div>
+
+        <div class="sectionTitle">글쓰기</div>
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="font-weight:var(--w-semibold);">제목 라벨 텍스트</div>
+          <div class="muted2" style="font-size:12px;margin-top:6px;">만들기 화면의 라벨 문구 변경</div>
+          <div class="spacer"></div>
+          <input class="input" id="settingTitleLabel" placeholder="예: 제목 / 주제 / 헤드라인 등"/>
+          <div class="spacer"></div>
+          <div class="btn blue" id="saveTitleLabelBtn">저장</div>
+        </div>
+
+        <div class="sectionTitle">커뮤니티</div>
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="font-weight:var(--w-semibold);">커뮤니티 만들기</div>
+          <div class="muted2" style="font-size:12px;margin-top:6px;">생성 시 내 커뮤니티에 추가되고 참여 상태가 됨</div>
+          <div class="spacer"></div>
+          <input class="input" id="newCommName" placeholder="예: pyoseon-students"/>
+          <div class="spacer"></div>
+          <input class="input" id="newCommDesc" placeholder="설명(선택)"/>
+          <div class="spacer"></div>
+          <div class="btn blue" id="createCommBtn">생성</div>
+        </div>
+
+        <div class="sectionTitle">계정</div>
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:var(--w-semibold);" id="accountRowTitle">로그인</div>
+              <div class="muted2" style="font-size:12px;margin-top:6px;" id="accountRowDesc">댓글/투표/작성/채팅이 열림</div>
+            </div>
+            <div class="btn blue" id="openAuthBtn">열기</div>
+          </div>
+        </div>
+
+        <div class="sectionTitle">데이터</div>
+        <div class="postCard" style="padding:14px; box-shadow:var(--shadowSoft);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:var(--w-semibold);">데모 데이터 초기화</div>
+              <div class="muted2" style="font-size:12px;margin-top:6px;">게시물/댓글/커뮤니티/알림 초기화</div>
+            </div>
+            <div class="btn danger" id="resetBtn">초기화</div>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= Bottom Nav ================= -->
+  <nav class="bottomNav" aria-label="하단 내비게이션">
+    <div class="navInner">
+      <div class="navItem active" data-route="home">
+        <div class="navIcon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="navLabel">홈</div>
+      </div>
+
+      <div class="navItem" data-route="comm">
+        <div class="navIcon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M7 20h10M6 17h12M4 7h16v7a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8 7a4 4 0 0 1 8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="navLabel">커뮤니티</div>
+      </div>
+
+      <div class="navItem" data-route="create">
+        <div class="navIcon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="navLabel">만들기</div>
+      </div>
+
+      <div class="navItem" data-route="inbox">
+        <div class="navIcon">
+          <span class="badge" id="inboxBadge">0</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4 4h16v12H4z" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 16l4 4h8l4-4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="navLabel">받은편지함</div>
+      </div>
+
+      <div class="navItem" data-route="ib">
+        <div class="navIcon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M6 18h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 7h8M8 10h8M8 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="navLabel">IB</div>
+      </div>
+
+      <div class="navItem" data-route="profile">
+        <div class="navIcon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="navLabel">회원</div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<!-- ================= Drawer ================= -->
+<div class="drawerOverlay" id="drawerOverlay" aria-hidden="true">
+  <aside class="drawer" role="dialog" aria-label="drawer">
+    <div class="drawerTop">
+      <div class="drawerBrand">
+        <div class="brandLogo">
+          <img id="drawerLogoImg" src="assets/logo.png" alt="logo"/>
+        </div>
+        <div style="min-width:0;">
+          <b>표고모</b>
+          <small id="drawerSubText">참여 전엔 보기만 가능</small>
+        </div>
+      </div>
+      <div class="drawerClose" id="drawerCloseBtn" title="닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="drawerBody">
+      <div class="drawerItem" data-drawer="home">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>홈</span>
+        </div>
+        <div class="r">이동</div>
+      </div>
+
+      <div class="drawerItem" data-drawer="comm">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M7 20h10M6 17h12M4 7h16v7a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>커뮤니티</span>
+        </div>
+        <div class="r">참여</div>
+      </div>
+
+      <div class="drawerItem" data-drawer="create">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>만들기</span>
+        </div>
+        <div class="r">게시</div>
+      </div>
+
+      <div class="drawerItem" data-drawer="inbox">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M4 4h16v12H4z" stroke="currentColor" stroke-width="2"/>
+              <path d="M4 16l4 4h8l4-4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>받은편지함</span>
+        </div>
+        <div class="r">알림</div>
+      </div>
+
+      <div class="drawerItem" data-drawer="ib">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M6 18h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>IB공부</span>
+        </div>
+        <div class="r">탭</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="drawerItem" id="drawerThemeToggle">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 12.8A8.5 8.5 0 0 1 11.2 3 7.5 7.5 0 1 0 21 12.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>테마</span>
+        </div>
+        <div class="r" id="drawerThemeText">다크</div>
+      </div>
+
+      <div class="drawerItem" data-drawer="settings">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a7.98 7.98 0 0 0 .1-1 7.98 7.98 0 0 0-.1-1l2-1.5-2-3.5-2.3.7a7.8 7.8 0 0 0-1.7-1L15 2h-6L8.6 5.7a7.8 7.8 0 0 0-1.7 1L4.6 6 2.6 9.5 4.6 11a7.98 7.98 0 0 0-.1 1c0 .34.03.67.1 1l-2 1.5 2 3.5 2.3-.7a7.8 7.8 0 0 0 1.7 1L9 22h6l.4-3.7a7.8 7.8 0 0 0 1.7-1l2.3.7 2-3.5-2-1.5Z"
+                    stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity=".65"/>
+            </svg>
+          </span>
+          <span>설정</span>
+        </div>
+        <div class="r">열기</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="drawerItem" id="drawerAuthBtn">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M6 11V9a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M6 11h12v10H6z" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span id="drawerAuthText">로그인</span>
+        </div>
+        <div class="r" id="drawerAuthHint">잠금 해제</div>
+      </div>
+
+      <div class="drawerItem" id="drawerLogoutBtn" style="display:none;">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M10 17l-1 4h10l-1-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M8 7l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>로그아웃</span>
+        </div>
+        <div class="r">해제</div>
+      </div>
+<!-- ===================== PART 3 / 4 ===================== -->
+
+      <div class="divider"></div>
+
+      <div class="drawerItem" data-drawer="settings">
+        <div class="l">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a7.98 7.98 0 0 0 .1-1 7.98 7.98 0 0 0-.1-1l2-1.5-2-3.5-2.3.7a7.8 7.8 0 0 0-1.7-1L15 2h-6L8.6 5.7a7.8 7.8 0 0 0-1.7 1L4.6 6 2.6 9.5 4.6 11a7.98 7.98 0 0 0-.1 1c0 .34.03.67.1 1l-2 1.5 2 3.5 2.3-.7a7.8 7.8 0 0 0 1.7 1L9 22h6l.4-3.7a7.8 7.8 0 0 0 1.7-1l2.3.7 2-3.5-2-1.5Z"
+                    stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" opacity=".65"/>
+            </svg>
+          </span>
+          <span>설정</span>
+        </div>
+        <div class="r">열기</div>
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+<!-- ================= Auth Gate (로그인 바텀시트) ================= -->
+<div class="gateOverlay" id="gateOverlay" aria-hidden="true">
+  <div class="gateSheet">
+    <div class="gateInner">
+      <div class="gateCard" role="dialog" aria-label="로그인">
+        <div class="gateHeader">
+          <span>로그인</span>
+          <span class="sp"></span>
+          <span class="muted2" style="font-size:12px;">댓글/투표/작성 잠금 해제</span>
+        </div>
+
+        <div class="gateBody">
+          <div class="tabsMini">
+            <div class="tabMini active" data-gate="email">이메일</div>
+            <div class="tabMini" data-gate="google">Google</div>
+          </div>
+
+          <!-- EMAIL TAB -->
+          <div id="gateEmail">
+            <div class="muted2" style="font-weight:var(--w-medium);">학교 이메일</div>
+            <input class="input" id="gateEmailInput" placeholder="예: 2026xxxx@school.kr" style="margin-top:8px;"/>
+
+            <div class="spacer"></div>
+
+            <div class="muted2" style="font-weight:var(--w-medium);">인증코드(데모)</div>
+            <div class="inlineEmail" style="margin-top:8px;">
+              <span class="muted2" style="font-size:12px;">코드</span>
+              <input id="gatePinInput" inputmode="numeric" maxlength="6" placeholder="123456" />
+              <code id="gatePinHint">· · · · · ·</code>
+              <div class="btn" id="gateSendPinBtn" style="border-radius:999px;">발급</div>
+              <div class="btn blue" id="gateVerifyBtn" style="border-radius:999px;">확인</div>
+            </div>
+
+            <div class="gateNote">
+              * 데모에서는 “발급” 누르면 화면에 임시 코드가 표시돼요. (실서비스에선 이메일 발송으로 교체)
+            </div>
+
+            <div class="recentRow" id="recentAccounts"></div>
+          </div>
+
+          <!-- GOOGLE TAB -->
+          <div id="gateGoogle" style="display:none;">
+            <div class="googleHintPill">
+              Google Identity Services를 붙일 수 있게 UI만 먼저 만들어둔 상태예요.<br/>
+              실제 배포에선 <span style="font-weight:var(--w-semibold);">CLIENT_ID</span>를 넣고, 도메인/리디렉션 설정만 맞추면 돼요.
+            </div>
+            <div class="googleRow">
+              <div class="googleBtnWrap">
+                <div class="googleBtnMount" id="gsiBtn"></div>
+                <div class="btn" id="googleMockBtn">Google(데모)</div>
+              </div>
+              <div class="hint">“Google(데모)”는 바로 로그인 처리되는 테스트 버튼.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gateFooter">
+          <div class="linkLike" id="gateCloseBtn">닫기</div>
+          <div class="muted2" style="font-size:12px;">로그인 상태는 브라우저에 저장됨</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="inner"><div class="pill" id="toastText">토스트</div></div>
+</div>
+
+<!-- Splash -->
+<div class="splash" id="splash">
+  <div class="splashCard">
+    <div class="halla" aria-hidden="true">
+      <div class="leaf"></div>
+      <div class="stem"></div>
+      <div class="fruit"></div>
+    </div>
+    <div class="splashTitle">표고모</div>
+    <div class="splashSub">불러오는 중…</div>
+  </div>
+</div>
+
+<script>
+/* ===================== UTIL ===================== */
+const $ = (sel, el=document)=> el.querySelector(sel);
+const $$ = (sel, el=document)=> Array.from(el.querySelectorAll(sel));
+const clamp = (n,min,max)=> Math.max(min, Math.min(max,n));
+
+const store = {
+  get(k, fallback=null){
+    try{
+      const v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : fallback;
+    }catch(e){ return fallback; }
+  },
+  set(k, v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+  },
+  del(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+  }
+};
+
+function uid(){
+  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+function nowISO(){
+  return new Date().toISOString();
+}
+
+/* ===================== TOAST ===================== */
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast");
+  const tx = $("#toastText");
+  tx.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove("show"), 1400);
+}
+
+/* ===================== SPLASH ===================== */
+function splashOn(){
+  const sp = $("#splash");
+  sp.classList.add("show");
+}
+function splashOff(){
+  const sp = $("#splash");
+  sp.classList.remove("show");
+}
+
+/* ===================== APP STATE ===================== */
+const LS_THEME = "pyogomo_theme";
+const LS_TITLE_LABEL = "pyogomo_title_label";
+const LS_DATA = "pyogomo_demo_data";
+const LS_AUTH = "pyogomo_auth";
+const LS_RECENT = "pyogomo_recent_accounts";
+
+const state = {
+  route: "home",
+  subtab: "home",
+  inboxTab: "noti",
+  auth: store.get(LS_AUTH, null), // { provider, email, name, createdAt }
+  data: store.get(LS_DATA, null),
+  titleLabel: store.get(LS_TITLE_LABEL, "제목"),
+  theme: store.get(LS_THEME, "dark")
+};
+
+/* ===================== DEMO DATA ===================== */
+function seedData(){
+  const communities = [
+    { id:"ib", name:"ib-life", title:"r/ib-life", desc:"IB 학생끼리 정보/자료/팁 공유", topic:"IB" },
+    { id:"ee", name:"ee-lab", title:"r/ee-lab", desc:"EE 주제/피드백/형식 토론", topic:"EE" },
+    { id:"cas", name:"cas-board", title:"r/cas-board", desc:"CAS 아이디어/활동기록/증빙 팁", topic:"CAS" },
+    { id:"pyoseon", name:"pyoseon-students", title:"r/pyoseon-students", desc:"표선고 학생 커뮤니티(공지/자유)", topic:"교육" },
+    { id:"science", name:"science", title:"r/science", desc:"과학/연구/실험 노트 공유", topic:"과학" },
+    { id:"movies", name:"movie-club", title:"r/movie-club", desc:"영화/리뷰/추천", topic:"영화 & TV" }
+  ];
+
+  const posts = [
+    {
+      id: uid(),
+      commId: "pyoseon",
+      author: "u/익명",
+      createdAt: nowISO(),
+      title: "오늘 급식 어땠어?",
+      body: "난 생각보다 괜찮았는데, 반응 어땠는지 궁금.",
+      up: 12, down: 1,
+      myVote: 0, // -1,0,1
+      media: null,
+      comments: [
+        { id: uid(), author:"u/익명", body:"난 국이 좀 짰음", createdAt: nowISO() }
+      ]
+    },
+    {
+      id: uid(),
+      commId: "ib",
+      author: "u/익명",
+      createdAt: nowISO(),
+      title: "TOK 질문 정할 때 ‘지식의 소유자’ 방향 어때?",
+      body: "내 경험 + 사례(역사/기술)로 엮으려는데, RLS는 뭐가 좋을까?",
+      up: 27, down: 3,
+      myVote: 0,
+      media: { type:"img", src:"assets/ad-banner.png", label:"이미지" },
+      comments: []
+    },
+    {
+      id: uid(),
+      commId: "science",
+      author: "u/익명",
+      createdAt: nowISO(),
+      title: "실험 노트 정리 템플릿 공유 (데모)",
+      body: "변인/오차/반복횟수/그래프까지 한 장으로 정리하는 형식. 필요하면 댓글.",
+      up: 41, down: 2,
+      myVote: 0,
+      media: null,
+      comments: [
+        { id: uid(), author:"u/익명", body:"템플릿 보고싶다!", createdAt: nowISO() },
+        { id: uid(), author:"u/익명", body:"오차항을 어디에 두는지 궁금", createdAt: nowISO() }
+      ]
+    }
+  ];
+
+  const inbox = {
+    noti: [
+      { id: uid(), icon:"!", title:"새 댓글", body:"‘TOK 질문…’ 게시물에 댓글이 달렸어요.", time:"방금" , unread:true},
+      { id: uid(), icon:"+", title:"추천 커뮤니티", body:"r/ee-lab 에 참여해보세요.", time:"1시간 전", unread:true},
+      { id: uid(), icon:"i", title:"안내", body:"데모 앱입니다. 실제 로그인/메일발송은 추후 연결.", time:"어제", unread:false}
+    ],
+    chat: [
+      { id: uid(), icon:"#", title:"채팅(데모)", body:"채팅 UI는 다음 단계에서 붙이면 됨.", time:"3일 전", unread:false}
+    ]
+  };
+
+  const my = {
+    joined: ["pyoseon", "ib"], // 참여 커뮤니티
+    karma: 0,
+    contrib: 0,
+    createdAt: Date.now()
+  };
+
+  return { communities, posts, inbox, my };
+}
+
+if(!state.data){
+  state.data = seedData();
+  store.set(LS_DATA, state.data);
+}
+
+/* ===================== THEME ===================== */
+function applyTheme(){
+  document.body.classList.toggle("theme-light", state.theme === "light");
+  $("#drawerThemeText").textContent = (state.theme === "light") ? "화이트" : "다크";
+}
+function toggleTheme(){
+  state.theme = (state.theme === "light") ? "dark" : "light";
+  store.set(LS_THEME, state.theme);
+  applyTheme();
+  toast(state.theme === "light" ? "화이트 모드" : "다크 모드");
+}
+
+/* ===================== ROUTING ===================== */
+const routeToScreen = {
+  home: "#screen-home",
+  comm: "#screen-comm",
+  create: "#screen-create",
+  inbox: "#screen-inbox",
+  ib: "#screen-ib",
+  profile: "#screen-profile",
+  comments: "#screen-comments",
+  settings: "#screen-settings",
+  "comm-detail": "#screen-comm-detail"
+};
+
+function showScreen(route){
+  state.route = route;
+  $$(".screen").forEach(s=> s.classList.remove("active"));
+  const sel = routeToScreen[route];
+  if(sel) $(sel).classList.add("active");
+
+  $$(".navItem").forEach(n=> n.classList.remove("active"));
+  const nav = $(`.navItem[data-route="${route}"]`);
+  if(nav) nav.classList.add("active");
+
+  // 스크롤 상단으로
+  $("#stage").scrollTo({ top:0, behavior:"instant" });
+}
+
+function openSettings(){
+  showScreen("settings");
+}
+function openComments(postId){
+  showScreen("comments");
+  renderComments(postId);
+}
+
+function openCommDetail(commId){
+  showScreen("comm-detail");
+  renderCommDetail(commId);
+}
+
+/* ===================== DRAWER ===================== */
+const drawerOverlay = $("#drawerOverlay");
+function drawerOpen(){
+  drawerOverlay.classList.add("open");
+  drawerOverlay.setAttribute("aria-hidden","false");
+}
+function drawerClose(){
+  drawerOverlay.classList.remove("open");
+  drawerOverlay.setAttribute("aria-hidden","true");
+}
+
+/* ===================== AUTH (데모) ===================== */
+const gate = $("#gateOverlay");
+function gateOpen(){
+  gate.classList.add("open");
+  gate.setAttribute("aria-hidden","false");
+  renderRecentAccounts();
+}
+function gateClose(){
+  gate.classList.remove("open");
+  gate.setAttribute("aria-hidden","true");
+}
+
+function isAuthed(){
+  return !!state.auth;
+}
+function requireAuth(actionLabel="이 기능"){
+  if(isAuthed()) return true;
+  toast(`${actionLabel}은(는) 로그인 후 사용 가능`);
+  gateOpen();
+  return false;
+}
+
+function setAuth(auth){
+  state.auth = auth;
+  store.set(LS_AUTH, auth);
+
+  // recent 저장
+  if(auth?.email){
+    const recent = store.get(LS_RECENT, []);
+    const next = [auth.email, ...recent.filter(e=> e !== auth.email)].slice(0,5);
+    store.set(LS_RECENT, next);
+  }
+  updateAuthUI();
+}
+
+function logout(){
+  state.auth = null;
+  store.del(LS_AUTH);
+  updateAuthUI();
+  toast("로그아웃됨");
+}
+
+function updateAuthUI(){
+  const authed = isAuthed();
+  $("#drawerAuthText").textContent = authed ? "계정" : "로그인";
+  $("#drawerAuthHint").textContent = authed ? "상태" : "잠금 해제";
+  $("#drawerSubText").textContent = authed ? "참여/작성 가능" : "참여 전엔 보기만 가능";
+
+  $("#drawerLogoutBtn").style.display = authed ? "flex" : "none";
+
+  $("#profileAuthBtn").textContent = authed ? "로그아웃" : "로그인";
+  $("#accountRowTitle").textContent = authed ? "로그아웃" : "로그인";
+  $("#accountRowDesc").textContent = authed ? "현재 로그인 상태" : "댓글/투표/작성/채팅이 열림";
+  $("#openAuthBtn").textContent = authed ? "관리" : "열기";
+
+  const userName = authed ? `u/${(state.auth.name || "회원")}` : "u/익명";
+  $("#profileTitle").textContent = authed ? (state.auth.name || "회원님") : "회원님";
+  $("#profileUserText").textContent = userName;
+  $("#profileEmailText").textContent = authed ? (state.auth.email || "연결됨") : "로그인하면 학교 계정으로 표시됨";
+  $("#drawerLogoImg").src = $("#brandLogoImg").src;
+
+  // stats
+  const my = state.data.my;
+  $("#karmaNum").textContent = my.karma;
+  $("#contribNum").textContent = my.contrib;
+  const days = Math.max(1, Math.floor((Date.now() - my.createdAt) / (1000*60*60*24)));
+  $("#ageNum").textContent = `${days}일`;
+  $("#activeNum").textContent = authed ? "1" : "0";
+
+  // compose lock hint
+  const joined = state.data.my.joined || [];
+  $("#composeLockHint").style.display = joined.length ? "none" : "block";
+
+  // drawer theme text
+  $("#drawerThemeText").textContent = (state.theme === "light") ? "화이트" : "다크";
+
+  // gate buttons
+  $("#drawerAuthBtn").style.display = authed ? "none" : "flex";
+}
+
+/* ===================== EMAIL AUTH FLOW (DEMO) ===================== */
+let issuedPin = null;
+
+function sendPin(){
+  const email = $("#gateEmailInput").value.trim();
+  if(!email){
+    toast("이메일을 입력해줘");
+    return;
+  }
+  // 아주 가벼운 “학교메일처럼” 체크 (원하면 더 엄격히)
+  if(!email.includes("@")){
+    toast("이메일 형식이 아니야");
+    return;
+  }
+  issuedPin = String(Math.floor(100000 + Math.random()*900000));
+  $("#gatePinHint").textContent = issuedPin;
+  toast("임시 코드 발급됨");
+}
+
+function verifyPin(){
+  const email = $("#gateEmailInput").value.trim();
+  const pin = $("#gatePinInput").value.trim();
+  if(!email || !pin){
+    toast("이메일/코드를 입력해줘");
+    return;
+  }
+  if(!issuedPin){
+    toast("먼저 코드 발급을 눌러줘");
+    return;
+  }
+  if(pin !== issuedPin){
+    toast("코드가 일치하지 않아");
+    return;
+  }
+  setAuth({
+    provider: "email",
+    email,
+    name: email.split("@")[0],
+    createdAt: Date.now()
+  });
+  issuedPin = null;
+  $("#gatePinHint").textContent = "· · · · · ·";
+  $("#gatePinInput").value = "";
+  gateClose();
+  toast("로그인 완료");
+}
+
+/* ===================== RECENT ACCOUNTS ===================== */
+function renderRecentAccounts(){
+  const wrap = $("#recentAccounts");
+  wrap.innerHTML = "";
+  const recent = store.get(LS_RECENT, []);
+  if(!recent.length) return;
+
+  recent.forEach(email=>{
+    const d = document.createElement("div");
+    d.className = "acctChip";
+    d.textContent = email;
+    d.addEventListener("click", ()=>{
+      $("#gateEmailInput").value = email;
+      toast("최근 계정 입력됨");
+    });
+    wrap.appendChild(d);
+  });
+}
+
+/* ===================== GOOGLE (MOCK + GIS 자리) ===================== */
+function googleMockLogin(){
+  const fake = {
+    provider: "google",
+    email: `student${Math.floor(Math.random()*900+100)}@gmail.com`,
+    name: "GoogleUser",
+    createdAt: Date.now()
+  };
+  setAuth(fake);
+  gateClose();
+  toast("Google 로그인(데모)");
+}
+
+// GIS 실제 연결(선택): CLIENT_ID만 넣으면 버튼은 떠.
+// 배포 시 도메인/리디렉션 설정은 콘솔에서 맞춰야 함.
+function tryInitGIS(){
+  try{
+    if(!window.google || !google.accounts || !google.accounts.id) return;
+
+    const CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";
+    if(CLIENT_ID === "YOUR_GOOGLE_CLIENT_ID") return;
+
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: (resp)=>{
+        // 여기서 resp.credential(JWT) 디코드/검증 후 서버 연동 권장
+        // 데모에선 최소 처리만
+        setAuth({
+          provider: "google",
+          email: "google_user@example.com",
+          name: "GoogleUser",
+          createdAt: Date.now()
+        });
+        gateClose();
+        toast("Google 로그인");
+      }
+    });
+    google.accounts.id.renderButton($("#gsiBtn"), { theme:"outline", size:"large", width: 240 });
+  }catch(e){}
+}
+
+/* ===================== RENDER: HOME FEED ===================== */
+function fmtTime(iso){
+  try{
+    const d = new Date(iso);
+    const diff = Date.now() - d.getTime();
+    const m = Math.floor(diff/60000);
+    if(m < 1) return "방금";
+    if(m < 60) return `${m}분 전`;
+    const h = Math.floor(m/60);
+    if(h < 24) return `${h}시간 전`;
+    const day = Math.floor(h/24);
+    return `${day}일 전`;
+  }catch(e){ return "—"; }
+}
+
+function getComm(commId){
+  return state.data.communities.find(c=> c.id === commId);
+}
+
+function makePostCard(post){
+  const comm = getComm(post.commId);
+  const el = document.createElement("div");
+  el.className = "postCard";
+
+  const head = document.createElement("div");
+  head.className = "postHead";
+  head.innerHTML = `
+    <div class="miniAvatar" aria-hidden="true"></div>
+    <div class="metaLine">
+      <b>${comm ? comm.title : "r/unknown"}</b>
+      <span class="muted2">•</span>
+      <span>${post.author}</span>
+      <span class="muted2">•</span>
+      <span>${fmtTime(post.createdAt)}</span>
+    </div>
+    <div class="moreBtn" title="더보기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M6 12h.01M12 12h.01M18 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  `;
+  el.appendChild(head);
+
+  const title = document.createElement("div");
+  title.className = "postTitle";
+  title.textContent = post.title;
+  title.addEventListener("click", ()=> openComments(post.id));
+  el.appendChild(title);
+
+  if(post.body){
+    const body = document.createElement("div");
+    body.className = "postBodySmall";
+    body.textContent = post.body;
+    el.appendChild(body);
+  }
+
+  if(post.media?.src){
+    const mf = document.createElement("div");
+    mf.className = "mediaFrame";
+    const img = document.createElement("img");
+    img.src = post.media.src;
+    img.alt = "media";
+    mf.appendChild(img);
+
+    const lab = document.createElement("div");
+    lab.className = "mediaLabel";
+    lab.textContent = post.media.label || "미디어";
+    mf.appendChild(lab);
+
+    el.appendChild(mf);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "postActions";
+
+  // vote box
+  const vote = document.createElement("div");
+  vote.className = "voteBox";
+  vote.innerHTML = `
+    <button class="voteBtn good" data-v="1" title="업보트">
+      ▲ <span class="voteCount">${post.up - post.down}</span>
+    </button>
+    <button class="voteBtn bad" data-v="-1" title="다운보트">▼</button>
+  `;
+
+  const upBtn = $(".voteBtn.good", vote);
+  const dnBtn = $(".voteBtn.bad", vote);
+
+  function syncVoteUI(){
+    upBtn.classList.toggle("active", post.myVote === 1);
+    dnBtn.classList.toggle("active", post.myVote === -1);
+    $(".voteCount", vote).textContent = (post.up - post.down);
+  }
+
+  function doVote(v){
+    if(!requireAuth("투표")) return;
+
+    // 이미 같은 표면 토글(취소)
+    if(post.myVote === v){
+      post.myVote = 0;
+      if(v === 1) post.up = Math.max(0, post.up - 1);
+      if(v === -1) post.down = Math.max(0, post.down - 1);
+    }else{
+      // 이전 표 제거
+      if(post.myVote === 1) post.up = Math.max(0, post.up - 1);
+      if(post.myVote === -1) post.down = Math.max(0, post.down - 1);
+
+      post.myVote = v;
+      if(v === 1) post.up += 1;
+      if(v === -1) post.down += 1;
+    }
+
+    store.set(LS_DATA, state.data);
+    syncVoteUI();
+  }
+
+  upBtn.addEventListener("click", ()=> doVote(1));
+  dnBtn.addEventListener("click", ()=> doVote(-1));
+  syncVoteUI();
+
+  actions.appendChild(vote);
+
+  // comment button
+  const cBtn = document.createElement("div");
+  cBtn.className = "pillBtn";
+  cBtn.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"
+        stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span>댓글</span>
+    <span class="muted2">(${post.comments.length})</span>
+  `;
+  cBtn.addEventListener("click", ()=> openComments(post.id));
+  actions.appendChild(cBtn);
+
+  const share = document.createElement("div");
+  share.className = "pillBtn muted";
+  share.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M7 9l5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span>링크</span>
+  `;
+  share.addEventListener("click", ()=>{
+    toast("링크(데모)");
+  });
+  actions.appendChild(share);
+
+  el.appendChild(actions);
+  return el;
+}
+
+function renderHomeFeed(){
+  const feed = $("#homeFeed");
+  feed.innerHTML = "";
+  // subtab 필터 데모
+  let list = [...state.data.posts].reverse();
+  if(state.subtab === "news"){
+    list = list.filter(p=> p.commId === "pyoseon" || p.commId === "ib");
+  }else if(state.subtab === "latest"){
+    list = list.slice(0, 10);
+  }
+
+  list.forEach(p=> feed.appendChild(makePostCard(p)));
+}
+
+function setHomeSubtab(sub){
+  state.subtab = sub;
+  $$("#homeSubtabs .subTab").forEach(t=> t.classList.toggle("active", t.dataset.sub === sub));
+  renderHomeFeed();
+}
+
+/* ===================== COMMUNITIES ===================== */
+function isJoined(commId){
+  return (state.data.my.joined || []).includes(commId);
+}
+
+function joinToggle(commId){
+  if(!requireAuth("참여")) return;
+
+  const joined = state.data.my.joined || [];
+  const idx = joined.indexOf(commId);
+  if(idx >= 0) joined.splice(idx,1);
+  else joined.push(commId);
+
+  state.data.my.joined = joined;
+  store.set(LS_DATA, state.data);
+  renderCommunities();
+  toast(idx >= 0 ? "참여 해제" : "참여함");
+}
+
+function makeCommCard(comm){
+  const el = document.createElement("div");
+  el.className = "commCard";
+  el.innerHTML = `
+    <div class="commIcon">${(comm.topic || "C").slice(0,1)}</div>
+    <div class="commMeta">
+      <div class="commName">${comm.title}</div>
+      <div class="commSub">${comm.desc}</div>
+    </div>
+    <div class="joinBtn ${isJoined(comm.id) ? "joined":""}">
+      ${isJoined(comm.id) ? "참여중" : "참여"}
+    </div>
+  `;
+
+  el.addEventListener("click", (e)=>{
+    const jb = $(".joinBtn", el);
+    if(jb && (e.target === jb || jb.contains(e.target))){
+      joinToggle(comm.id);
+      e.preventDefault();
+      return;
+    }
+    openCommDetail(comm.id);
+  });
+
+  return el;
+}
+
+function renderCommunities(){
+  const list = $("#commList");
+  const myList = $("#myCommList");
+  list.innerHTML = "";
+  myList.innerHTML = "";
+
+  const joinedSet = new Set(state.data.my.joined || []);
+  const joined = state.data.communities.filter(c=> joinedSet.has(c.id));
+  const rec = state.data.communities.filter(c=> !joinedSet.has(c.id));
+
+  if(!joined.length){
+    myList.innerHTML = `<div class="muted2" style="padding:10px 0;">아직 참여한 커뮤니티가 없어요.</div>`;
+  }else{
+    joined.forEach(c=> myList.appendChild(makeCommCard(c)));
+  }
+
+  rec.forEach(c=> list.appendChild(makeCommCard(c)));
+}
+
+function renderCommDetail(commId){
+  const comm = getComm(commId);
+  $("#commDetailTitle").textContent = comm ? comm.title : "r/...";
+  $("#commDetailDesc").textContent = comm ? comm.desc : "";
+  const feed = $("#commDetailFeed");
+  feed.innerHTML = "";
+
+  const posts = state.data.posts.filter(p=> p.commId === commId).slice().reverse();
+  if(!posts.length){
+    feed.innerHTML = `<div class="muted2" style="padding:10px 0;">아직 글이 없어요. 첫 글을 올려보세요.</div>`;
+  }else{
+    posts.forEach(p=> feed.appendChild(makePostCard(p)));
+  }
+}
+
+/* ===================== CREATE ===================== */
+let selectedCommId = null;
+
+function renderCommDropdown(){
+  const wrap = $("#commDropdownList");
+  wrap.innerHTML = "";
+
+  const joinedSet = new Set(state.data.my.joined || []);
+  const joined = state.data.communities.filter(c=> joinedSet.has(c.id));
+
+  if(!joined.length){
+    wrap.innerHTML = `<div class="muted2" style="padding:14px;">참여한 커뮤니티가 없어요.</div>`;
+    return;
+  }
+
+  joined.forEach(c=>{
+    const row = document.createElement("div");
+    row.className = "drawerItem";
+    row.style.margin = "0";
+    row.style.borderRadius = "0";
+    row.style.borderLeft = "0";
+    row.style.borderRight = "0";
+    row.style.borderTop = "0";
+    row.style.borderBottom = "1px solid var(--line)";
+    row.innerHTML = `
+      <div class="l">
+        <span class="ico">#</span>
+        <span>${c.title}</span>
+      </div>
+      <div class="r">선택</div>
+    `;
+    row.addEventListener("click", ()=>{
+      selectedCommId = c.id;
+      $("#selectedCommunity").textContent = c.title;
+      $("#commDropdown").style.display = "none";
+      toast("커뮤니티 선택됨");
+    });
+    wrap.appendChild(row);
+  });
+}
+
+function toggleCommDropdown(){
+  const dd = $("#commDropdown");
+  dd.style.display = (dd.style.display === "none" || !dd.style.display) ? "block" : "none";
+}
+
+function postCreate(){
+  if(!requireAuth("글쓰기")) return;
+
+  const joined = state.data.my.joined || [];
+  if(!joined.length){
+    toast("참여한 커뮤니티가 없어 글쓰기가 잠겨 있어");
+    return;
+  }
+
+  if(!selectedCommId){
+    toast("커뮤니티를 선택해줘");
+    return;
+  }
+
+  const title = $("#composeTitle").value.trim();
+  const body = $("#composeBody").value.trim();
+
+  if(!title){
+    toast("제목을 입력해줘");
+    return;
+  }
+
+  const author = state.auth ? `u/${state.auth.name || "회원"}` : "u/익명";
+
+  const post = {
+    id: uid(),
+    commId: selectedCommId,
+    author,
+    createdAt: nowISO(),
+    title,
+    body,
+    up: 1,
+    down: 0,
+    myVote: 1,
+    media: null,
+    comments: []
+  };
+
+  state.data.posts.push(post);
+  state.data.my.contrib = (state.data.my.contrib || 0) + 1;
+  state.data.my.karma = (state.data.my.karma || 0) + 1;
+
+  store.set(LS_DATA, state.data);
+
+  $("#composeTitle").value = "";
+  $("#composeBody").value = "";
+  selectedCommId = null;
+  $("#selectedCommunity").textContent = "선택";
+
+  toast("게시됨");
+  renderHomeFeed();
+  renderCommunities();
+  renderProfile();
+  showScreen("home");
+}
+
+/* ===================== COMMENTS ===================== */
+let currentPostId = null;
+
+function renderComments(postId){
+  currentPostId = postId;
+  const p = state.data.posts.find(x=> x.id === postId);
+  const postWrap = $("#commentsPost");
+  const list = $("#commentsList");
+  const hint = $("#commentHintText");
+
+  postWrap.innerHTML = "";
+  list.innerHTML = "";
+
+  if(!p){
+    postWrap.innerHTML = `<div class="muted2">게시물을 찾지 못했어요.</div>`;
+    return;
+  }
+
+  postWrap.appendChild(makePostCard(p));
+
+  if(!p.comments.length){
+    list.innerHTML = `<div style="padding:14px;" class="muted2">첫 댓글을 남겨보세요.</div>`;
+  }else{
+    const box = document.createElement("div");
+    box.style.padding = "10px 0";
+    p.comments.slice().reverse().forEach(c=>{
+      const row = document.createElement("div");
+      row.style.padding = "12px 14px";
+      row.style.borderTop = "1px solid var(--line)";
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="font-weight:var(--w-semibold);">${c.author}</div>
+          <div class="muted2" style="font-size:12px;">${fmtTime(c.createdAt)}</div>
+        </div>
+        <div class="muted" style="margin-top:6px; line-height:1.6;">${escapeHtml(c.body)}</div>
+      `;
+      box.appendChild(row);
+    });
+    list.appendChild(box);
+  }
+
+  hint.textContent = isAuthed() ? "익명 대신 계정으로도 댓글을 남길 수 있어요." : "로그인하면 댓글 작성이 열려요.";
+}
+
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function sendComment(){
+  if(!requireAuth("댓글")) return;
+  const txt = $("#commentInput").value.trim();
+  if(!txt){
+    toast("댓글을 입력해줘");
+    return;
+  }
+  const p = state.data.posts.find(x=> x.id === currentPostId);
+  if(!p) return;
+
+  const author = state.auth ? `u/${state.auth.name || "회원"}` : "u/익명";
+  p.comments.push({ id: uid(), author, body: txt, createdAt: nowISO() });
+
+  store.set(LS_DATA, state.data);
+  $("#commentInput").value = "";
+  toast("댓글 등록됨");
+  renderComments(currentPostId);
+  renderHomeFeed();
+}
+
+/* ===================== INBOX ===================== */
+function calcUnread(){
+  const notiUnread = state.data.inbox.noti.filter(n=> n.unread).length;
+  const chatUnread = state.data.inbox.chat.filter(n=> n.unread).length;
+  const total = notiUnread + chatUnread;
+  $("#inboxBadge").textContent = total;
+  $("#inboxBadge").style.display = total ? "block" : "none";
+  $("#inboxDot").style.display = notiUnread ? "inline-block" : "none";
+}
+function setInboxTab(tab){
+  state.inboxTab = tab;
+  $$("#inboxTabs .segTab").forEach(t=> t.classList.toggle("active", t.dataset.tab === tab));
+  renderInbox();
+}
+function renderInbox(){
+  const wrap = $("#inboxList");
+  wrap.innerHTML = "";
+  const list = state.data.inbox[state.inboxTab] || [];
+
+  list.forEach(n=>{
+    const card = document.createElement("div");
+    card.className = "noticeCard";
+    card.innerHTML = `
+      <div class="noticeIcon">${n.icon || "!"}</div>
+      <div class="noticeText">
+        <b>${n.title}${n.unread ? ' <span class="dot" style="transform:none;margin-left:8px;"></span>' : ""}</b>
+        <div class="body">${escapeHtml(n.body)}</div>
+        <small>${n.time}</small>
+      </div>
+    `;
+    card.addEventListener("click", ()=>{
+      n.unread = false;
+      store.set(LS_DATA, state.data);
+      calcUnread();
+      renderInbox();
+      toast("읽음 처리");
+    });
+    wrap.appendChild(card);
+  });
+
+  if(!list.length){
+    wrap.innerHTML = `<div class="muted2" style="padding:14px 0;">비어 있어요.</div>`;
+  }
+}
+
+/* ===================== PROFILE ===================== */
+function renderProfile(){
+  const wrap = $("#profileContent");
+  wrap.innerHTML = "";
+
+  const author = state.auth ? `u/${state.auth.name || "회원"}` : null;
+  const myPosts = author ? state.data.posts.filter(p=> p.author === author).slice().reverse() : [];
+
+  if(!author){
+    wrap.innerHTML = `<div class="muted2" style="padding:10px 0;">로그인하면 내 글이 표시돼요.</div>`;
+    return;
+  }
+  if(!myPosts.length){
+    wrap.innerHTML = `<div class="muted2" style="padding:10px 0;">아직 작성한 글이 없어요.</div>`;
+    return;
+  }
+  myPosts.forEach(p=> wrap.appendChild(makePostCard(p)));
+}
+
+/* ===================== SETTINGS ===================== */
+function applyTitleLabel(){
+  $("#composeTitleLabelText").textContent = state.titleLabel;
+  $("#settingTitleLabel").value = state.titleLabel;
+}
+
+function saveTitleLabel(){
+  const v = $("#settingTitleLabel").value.trim();
+  if(!v){
+    toast("문구를 입력해줘");
+    return;
+  }
+  state.titleLabel = v;
+  store.set(LS_TITLE_LABEL, v);
+  applyTitleLabel();
+  toast("저장됨");
+}
+
+function resetDemo(){
+  if(!confirm("데모 데이터를 초기화할까?")) return;
+  state.data = seedData();
+  store.set(LS_DATA, state.data);
+  toast("초기화됨");
+  selectedCommId = null;
+  $("#selectedCommunity").textContent = "선택";
+  renderAll();
+}
+
+/* ===================== GLOBAL RENDER ===================== */
+function renderAll(){
+  applyTheme();
+  applyTitleLabel();
+
+  renderHomeFeed();
+  renderCommunities();
+  renderProfile();
+  renderInbox();
+  calcUnread();
+  updateAuthUI();
+}
+
+/* ===================== EVENTS ===================== */
+function bind(){
+  // bottom nav
+  $$(".navItem").forEach(n=>{
+    n.addEventListener("click", ()=>{
+      const r = n.dataset.route;
+      if(r === "create"){
+        // create 들어갈 때: 참여 커뮤니티 기반 드롭다운 구성
+        renderCommDropdown();
+      }
+      showScreen(r);
+    });
+  });
+
+  // top left menus -> drawer
+  ["homeMenuBtn","commMenuBtn","inboxMenuBtn","ibMenuBtn","profileMenuBtn"].forEach(id=>{
+    const el = $("#"+id);
+    if(el) el.addEventListener("click", drawerOpen);
+  });
+  $("#drawerCloseBtn").addEventListener("click", drawerClose);
+  drawerOverlay.addEventListener("click", (e)=>{
+    if(e.target === drawerOverlay) drawerClose();
+  });
+
+  // drawer route items
+  $$(".drawerItem[data-drawer]").forEach(it=>{
+    it.addEventListener("click", ()=>{
+      const r = it.dataset.drawer;
+      drawerClose();
+      if(r === "settings") openSettings();
+      else showScreen(r);
+    });
+  });
+
+  // theme toggles
+  $("#drawerThemeToggle").addEventListener("click", ()=>{ toggleTheme(); });
+  $("#themeToggle").addEventListener("click", ()=>{ toggleTheme(); });
+
+  // home subtabs
+  $$("#homeSubtabs .subTab").forEach(t=>{
+    t.addEventListener("click", ()=> setHomeSubtab(t.dataset.sub));
+  });
+
+  // inbox tabs
+  $$("#inboxTabs .segTab").forEach(t=>{
+    t.addEventListener("click", ()=> setInboxTab(t.dataset.tab));
+  });
+
+  // create
+  $("#communitySelect").addEventListener("click", ()=>{ renderCommDropdown(); toggleCommDropdown(); });
+  $("#postBtn").addEventListener("click", postCreate);
+  $("#composeClose").addEventListener("click", ()=> showScreen("home"));
+
+  // comm detail controls
+  $("#commBackBtn").addEventListener("click", ()=> showScreen("comm"));
+  $("#commDetailWriteBtn").addEventListener("click", ()=>{
+    if(!requireAuth("글쓰기")) return;
+    // 상세 커뮤니티에서 글쓰기 -> create로 이동 + 커뮤니티 자동 선택
+    const title = $("#commDetailTitle").textContent;
+    const comm = state.data.communities.find(c=> c.title === title);
+    if(comm){
+      if(!(state.data.my.joined||[]).includes(comm.id)){
+        toast("먼저 커뮤니티에 참여해야 글을 쓸 수 있어");
+        return;
+      }
+      selectedCommId = comm.id;
+      $("#selectedCommunity").textContent = comm.title;
+    }
+    renderCommDropdown();
+    showScreen("create");
+  });
+
+  // comments
+  $("#commentsBackBtn").addEventListener("click", ()=> showScreen("home"));
+  $("#commentSendBtn").addEventListener("click", sendComment);
+  $("#commentInput").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){
+      e.preventDefault();
+      sendComment();
+    }
+  });
+  $("#commentsShareBtn").addEventListener("click", ()=> toast("링크(데모)"));
+
+  // settings
+  $("#settingsBackBtn").addEventListener("click", ()=> showScreen("profile"));
+  $("#settingsCloseBtn").addEventListener("click", ()=> showScreen("profile"));
+  $("#saveTitleLabelBtn").addEventListener("click", saveTitleLabel);
+  $("#createCommBtn").addEventListener("click", ()=>{
+    if(!requireAuth("커뮤니티 생성")) return;
+    const name = $("#newCommName").value.trim();
+    const desc = $("#newCommDesc").value.trim();
+    if(!name){
+      toast("커뮤니티 이름을 입력해줘");
+      return;
+    }
+    const id = uid();
+    const comm = { id, name, title:`r/${name}`, desc: desc || "설명 없음", topic:"교육" };
+    state.data.communities.unshift(comm);
+    // 생성하면 자동 참여
+    state.data.my.joined = Array.from(new Set([id, ...(state.data.my.joined||[])]));
+    store.set(LS_DATA, state.data);
+    $("#newCommName").value = "";
+    $("#newCommDesc").value = "";
+    toast("커뮤니티 생성됨");
+    renderCommunities();
+  });
+
+  $("#resetBtn").addEventListener("click", resetDemo);
+
+  // profile
+  $("#profileShareBtn").addEventListener("click", ()=> toast("링크(데모)"));
+  $("#profileAuthBtn").addEventListener("click", ()=>{
+    if(isAuthed()) logout();
+    else gateOpen();
+  });
+  $("#openAuthBtn").addEventListener("click", ()=>{
+    if(isAuthed()) toast("계정 관리(데모)");
+    else gateOpen();
+  });
+  $("#profileSettingsBtn").addEventListener("click", openSettings);
+
+  // inbox actions
+  $("#inboxMarkAll").addEventListener("click", ()=>{
+    state.data.inbox.noti.forEach(n=> n.unread = false);
+    state.data.inbox.chat.forEach(n=> n.unread = false);
+    store.set(LS_DATA, state.data);
+    calcUnread();
+    renderInbox();
+    toast("모두 읽음");
+  });
+  $("#inboxMore").addEventListener("click", ()=> toast("더보기(데모)"));
+
+  // drawer auth
+  $("#drawerAuthBtn").addEventListener("click", ()=>{
+    drawerClose();
+    gateOpen();
+  });
+  $("#drawerLogoutBtn").addEventListener("click", ()=>{
+    drawerClose();
+    logout();
+  });
+
+  // gate tabs
+  $$(".tabMini").forEach(t=>{
+    t.addEventListener("click", ()=>{
+      $$(".tabMini").forEach(x=> x.classList.toggle("active", x === t));
+      const mode = t.dataset.gate;
+      $("#gateEmail").style.display = (mode === "email") ? "block" : "none";
+      $("#gateGoogle").style.display = (mode === "google") ? "block" : "none";
+      renderRecentAccounts();
+      tryInitGIS();
+    });
+  });
+
+  $("#gateCloseBtn").addEventListener("click", gateClose);
+  gate.addEventListener("click", (e)=>{
+    if(e.target === gate) gateClose();
+  });
+
+  $("#gateSendPinBtn").addEventListener("click", sendPin);
+  $("#gateVerifyBtn").addEventListener("click", verifyPin);
+  $("#googleMockBtn").addEventListener("click", googleMockLogin);
+
+  // settings title label live hint
+  $("#settingTitleLabel").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){
+      e.preventDefault();
+      saveTitleLabel();
+    }
+  });
+
+  // home search (데모)
+  $("#homeSearch").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){
+      toast("검색(데모)");
+    }
+  });
+
+  // topic chips: 간단 필터(데모)
+  $$("#topicChips .chip").forEach(ch=>{
+    ch.addEventListener("click", ()=>{
+      const topic = ch.textContent.trim();
+      toast(`${topic} 탐색(데모)`);
+    });
+  });
+}
+
+/* ===================== INIT ===================== */
+(function init(){
+  splashOn();
+  setTimeout(()=>{
+    renderAll();
+    bind();
+    tryInitGIS();
+    splashOff();
+  }, 180);
+})();
+</script>
+
+</body>
+</html>
+<!-- ===================== PART 4 / 4 ===================== -->
